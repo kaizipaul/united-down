@@ -34,7 +34,8 @@ async function fromFPL(): Promise<Season> {
       away: names[f.team_a],
       homeGoals: f.team_h_score,
       awayGoals: f.team_a_score,
-      finished: f.finished,
+      // `finished` waits for bonus points to be confirmed, often a day after full time.
+      finished: f.finished || f.finished_provisional,
     }));
   return { matches, team, source: "fpl" };
 }

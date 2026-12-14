@@ -4,6 +4,8 @@ import PointsChart from "@/components/PointsChart";
 import MatchBars from "@/components/MatchBars";
 import Sparkline from "@/components/Sparkline";
 import ShareButton from "@/components/ShareButton";
+import OddsMeter from "@/components/OddsMeter";
+import ChartTabs from "@/components/ChartTabs";
 
 export const revalidate = 1800;
 
@@ -54,47 +56,47 @@ export default async function Home() {
 
       <section className={`odds panel ${mood}`}>
         <div className="odds-top">
-          <div>
-            <p className="label">Relegation odds</p>
-            <p className="odds-num mono">
-              {pct}
-              <span>%</span>
-            </p>
-            <p className="verdict">{v.headline}</p>
-          </div>
+          <OddsMeter pct={pct} />
           <Sparkline values={[0, ...v.cumulative]} />
         </div>
+        <p className="verdict">{v.headline}</p>
         <p className="basis">{v.chanceBasis}</p>
       </section>
 
       <section className="panel">
-        <PanelHead title="TRAJECTORY" chips={[`${v.played} GP`, "TYPE: POINTS"]} />
-        <Legend
-          items={[
-            ["united", "man-utd"],
-            ["safe", "safe-line"],
-            ["doom", "doom-line"],
-            ["dots", "all-down"],
-          ]}
+        <ChartTabs
+          played={v.played}
+          trajectory={
+            <>
+              <Legend
+                items={[
+                  ["united", "man-utd"],
+                  ["safe", "safe-line"],
+                  ["doom", "doom-line"],
+                  ["dots", "all-down"],
+                ]}
+              />
+              <div className="chart-wrap">
+                <PointsChart cumulative={v.cumulative} doomLine={v.doomLine} safeLine={v.safeLine} />
+              </div>
+            </>
+          }
+          breakdown={
+            <>
+              <Legend
+                items={[
+                  ["for", "scored"],
+                  ["against", "conceded"],
+                  ["W", "win"],
+                  ["L", "loss"],
+                ]}
+              />
+              <div className="chart-wrap">
+                <MatchBars log={v.log} />
+              </div>
+            </>
+          }
         />
-        <div className="chart-wrap">
-          <PointsChart cumulative={v.cumulative} doomLine={v.doomLine} safeLine={v.safeLine} />
-        </div>
-      </section>
-
-      <section className="panel">
-        <PanelHead title="BREAKDOWN" chips={["38 GAMES", "TYPE: GOALS"]} />
-        <Legend
-          items={[
-            ["for", "scored"],
-            ["against", "conceded"],
-            ["W", "win"],
-            ["L", "loss"],
-          ]}
-        />
-        <div className="chart-wrap">
-          <MatchBars log={v.log} />
-        </div>
       </section>
 
       <section className="panel">

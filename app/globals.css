@@ -1,3 +1,6 @@
+@import "@ui-sdk/core/layer.css";
+@import "@ui-sdk/core/web.css";
+
 :root {
   --bg: #000;
   --panel: #0a0a0a;
@@ -15,9 +18,26 @@
   --sans: var(--font-geist-sans), system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, monospace;
   color-scheme: dark;
+
+  --ui-background: var(--panel);
+  --ui-foreground: var(--text);
+  --ui-muted: var(--raise);
+  --ui-muted-foreground: #8f8f8f;
+  --ui-border: var(--border-strong);
+  --ui-input: #5c5c5c;
+  --ui-primary: var(--text);
+  --ui-primary-foreground: var(--bg);
+  --ui-destructive: var(--red);
+  --ui-ring: var(--amber);
+  --ui-ring-border: var(--amber);
+  --ui-radius: 4px;
+  --ui-font-sans: var(--sans);
+  --ui-font-mono: var(--mono);
+  --ui-shadow: 0 8px 30px rgb(0 0 0 / 0.6);
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; }
+:where(*:not([data-slot])) { margin: 0; padding: 0; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -96,18 +116,46 @@ main { max-width: 560px; margin: 0 auto; padding: 20px 14px 40px; display: grid;
 .bar-res.D { fill: var(--muted); }
 .bar-res.L { fill: var(--text); }
 
+/* Chart tabs */
+.panel-head [data-slot="tabs-list"] { position: relative; gap: 4px; border: 0; background: var(--raise); padding: 3px; border-radius: 4px; }
+.panel-head [data-slot="tabs-tab"] {
+  position: relative; z-index: 1; height: 28px; margin: 0; padding: 0 10px; border: 0;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--ui-muted-foreground);
+  border-radius: 3px; transition: color 150ms;
+}
+.panel-head [data-slot="tabs-tab"][data-selected] { color: var(--bg); }
+.panel-head [data-slot="tabs-tab"]:focus-visible { outline: 2px solid var(--ui-ring); outline-offset: 2px; }
+.panel-head [data-slot="tabs-indicator"] {
+  position: absolute; top: var(--active-tab-top); left: var(--active-tab-left);
+  width: var(--active-tab-width); height: var(--active-tab-height);
+  background: var(--text); border-radius: 3px;
+  transition: left 200ms, width 200ms;
+}
+.panel-head [data-slot="tabs-indicator"]:not([data-visible]) { display: none; }
+.panel-head [data-slot="tabs-tab"][data-selected]:not(:has(~ [data-slot="tabs-indicator"][data-visible])) { background: var(--text); }
+.panel [data-slot="tabs-panel"]:not([hidden]) { padding: 0; }
+@media (prefers-reduced-motion: reduce) { .panel-head [data-slot="tabs-indicator"] { transition: none; } }
+
 /* Odds */
 .odds { padding: 16px 14px; }
 .odds-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .label { color: var(--muted); font-size: 13px; }
-.odds-num { font-size: 72px; line-height: 1; font-weight: 400; letter-spacing: -0.05em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.odds-meter { display: grid; grid-template-columns: 1fr; gap: 0; min-width: 0; flex: 1; }
+.odds-meter .label { font-weight: 400; font-size: 13px; }
+.odds-meter [data-slot="meter-track"] { height: 4px; margin-top: 10px; max-width: 220px; border-radius: 2px; background: var(--raise); }
+.odds-meter [data-slot="meter-indicator"] { background: currentColor; box-shadow: 0 0 10px currentColor; }
+.odds.bad .odds-meter { color: var(--red); }
+.odds.meh .odds-meter { color: var(--amber); }
+.odds.ok .odds-meter { color: var(--green); }
+.odds-meter .label { color: var(--muted); }
+.odds-num { display: block; font-size: 72px; line-height: 1; font-weight: 400; letter-spacing: -0.02em; font-family: var(--mono); margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
 .odds-num span { font-size: 32px; color: var(--muted); margin-left: 2px; }
 .odds.bad .odds-num { color: var(--red); text-shadow: 0 0 24px color-mix(in srgb, var(--red) 45%, transparent); }
 .odds.meh .odds-num { color: var(--amber); text-shadow: 0 0 24px color-mix(in srgb, var(--amber) 40%, transparent); }
 .odds.ok .odds-num { color: var(--green); text-shadow: 0 0 24px color-mix(in srgb, var(--green) 40%, transparent); }
-.verdict { font-size: 17px; font-weight: 500; }
+.verdict { font-size: 17px; font-weight: 500; margin-top: 12px; }
 .basis { color: var(--muted); font-size: 13px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-.spark { width: 110px; height: 44px; flex-shrink: 0; margin-bottom: 6px; }
+.spark { width: 110px; height: 44px; flex-shrink: 0; margin-bottom: 14px; }
 
 /* Metrics + rows */
 .metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 16px 14px; }
@@ -129,8 +177,16 @@ main { max-width: 560px; margin: 0 auto; padding: 20px 14px 40px; display: grid;
   display: flex; align-items: center; justify-content: space-between;
   width: 100%; min-height: 52px; padding: 0 16px; margin-top: 4px;
   background: var(--text); color: var(--bg); border: 0; border-radius: 4px;
-  font-size: 14px; font-weight: 500; letter-spacing: 0.06em; cursor: pointer;
+  font-size: 14px; font-weight: 500; letter-spacing: 0.06em; cursor: pointer; height: auto;
 }
+.share:hover { background: #fff; }
+.share:focus-visible { outline: 2px solid var(--ui-ring); outline-offset: 3px; }
+.share[data-pending] { opacity: 0.7; }
+
+/* Toasts */
+[data-slot="toast"] { font-family: var(--sans); border-color: var(--border-strong); background: var(--raise); }
+[data-slot="toast"][data-type="success"] { border-left: 0; box-shadow: var(--ui-shadow), inset 0 1px 0 color-mix(in srgb, var(--green) 50%, transparent); }
+[data-slot="toast-title"] { font-family: var(--mono); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; font-size: 13px; }
 .share .br { color: var(--bg); }
 .share:active { transform: scale(0.99); }
 

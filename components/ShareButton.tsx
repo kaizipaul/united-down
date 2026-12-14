@@ -1,23 +1,26 @@
 "use client";
-import { useState } from "react";
+import { Button } from "@ui-sdk/react/button";
+import { toast } from "@ui-sdk/react/toast";
 
 export default function ShareButton({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = window.location.href;
     if (navigator.share) {
       await navigator.share({ text, url }).catch(() => {});
-    } else {
+      return;
+    }
+    try {
       await navigator.clipboard.writeText(`${text} ${url}`);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      toast.success("Link copied", { description: "Paste it somewhere a City fan will see it." });
+    } catch {
+      toast.error("Couldn't copy the link", { description: url });
     }
   };
   return (
-    <button className="share mono" onClick={share}>
-      <span className="br">[</span>
-      {copied ? "COPIED" : "SHARE THE MISERY"}
-      <span className="br">]</span>
-    </button>
+    <Button className="share mono" onClick={share} pendingAnnouncement="Sharing">
+      <span className="br" aria-hidden="true">[</span>
+      SHARE THE MISERY
+      <span className="br" aria-hidden="true">]</span>
+    </Button>
   );
 }
