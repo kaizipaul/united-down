@@ -9,12 +9,30 @@ export type Match = {
 
 export type Season = { matches: Match[]; team: string; source: "fpl" | "football-data" | "sample" };
 
+type FplTeam = { id: number; name: string; short_name: string };
+type FplFixture = {
+  kickoff_time: string | null;
+  team_h: number;
+  team_a: number;
+  team_h_score: number | null;
+  team_a_score: number | null;
+  finished: boolean;
+  finished_provisional: boolean;
+};
+type FdMatch = {
+  utcDate: string;
+  status: string;
+  homeTeam: { shortName: string };
+  awayTeam: { shortName: string };
+  score: { fullTime: { home: number | null; away: number | null } };
+};
+
 const REVALIDATE = 60 * 30; // 30 min
 
 // Source 1: Fantasy Premier League JSON (no key). Fetched server-side; the browser would hit CORS.
 async function fromFPL(): Promise<Season> {
   const opts = { next: { revalidate: REVALIDATE }, headers: { "User-Agent": "Mozilla/5.0" } };
-  const [boot, fixtures] = await Promise.all([
+  const [boot, fixtures]: [{ teams: FplTeam[] }, FplFixture[]] = await Promise.all([
     fetch("https://fantasy.premierleague.com/api/bootstrap-static/", opts).then((r) => {
       if (!r.ok) throw new Error(`FPL ${r.status}`);
       return r.json();
@@ -24,12 +42,12 @@ async function fromFPL(): Promise<Season> {
       return r.json();
     }),
   ]);
-  const names: Record<number, string> = Object.fromEntries(boot.teams.map((t: any) => [t.id, t.name]));
-  const team = boot.teams.find((t: any) => t.short_name === "MUN")?.name ?? "Man Utd";
+  const names: Record<number, string> = Object.fromEntries(boot.teams.map((t) => [t.id, t.name]));
+  const team = boot.teams.find((t) => t.short_name === "MUN")?.name ?? "Man Utd";
   const matches: Match[] = fixtures
-    .filter((f: any) => f.kickoff_time)
-    .map((f: any) => ({
-      kickoff: f.kickoff_time,
+    .filter((f) => f.kickoff_time)
+    .map((f) => ({
+      kickoff: f.kickoff_time!,
       home: names[f.team_h],
       away: names[f.team_a],
       homeGoals: f.team_h_score,
@@ -49,8 +67,8 @@ async function fromFootballData(): Promise<Season> {
     next: { revalidate: REVALIDATE },
   });
   if (!r.ok) throw new Error(`football-data ${r.status}`);
-  const json = await r.json();
-  const matches: Match[] = json.matches.map((m: any) => ({
+  const json: { matches: FdMatch[] } = await r.json();
+  const matches: Match[] = json.matches.map((m) => ({
     kickoff: m.utcDate,
     home: m.homeTeam.shortName,
     away: m.awayTeam.shortName,

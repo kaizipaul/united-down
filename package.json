@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "thresholds": "node scripts/build-thresholds.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@ui-sdk/core": "^0.1.0-beta.25",
@@ -22,8 +23,11 @@
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "^16.5.1",
     "jsdom": "^31.3.0",
-    "typescript": "^7.0.2",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   }
 }

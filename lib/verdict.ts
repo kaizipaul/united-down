@@ -1,4 +1,12 @@
-import thresholds from "@/data/thresholds.json";
+import data from "@/data/thresholds.json";
+
+type Thresholds = {
+  doomLine: number[];
+  safeLine: number[];
+  buckets?: Record<string, [number, number]>[];
+  approximate?: boolean;
+};
+const thresholds = data as Thresholds;
 import type { Match, Season } from "./data";
 
 export type Result = "W" | "D" | "L";
@@ -59,13 +67,13 @@ export function computeVerdict({ matches, team }: Season): Verdict {
   const played = done.length;
   const points = cumulative.at(-1) ?? 0;
   const k = Math.max(played - 1, 0);
-  const { doomLine, safeLine, buckets, approximate } = thresholds as any;
+  const { doomLine, safeLine, buckets, approximate } = thresholds;
   const doom = doomLine[k], safe = safeLine[k];
 
   // Chance: share of past teams on the same points at this stage who went down.
   // Widen the window by ±1, ±2 points until there are at least 8 teams to compare with.
   let chance: number, chanceBasis: string;
-  const b = buckets?.[k] as Record<string, [number, number]> | undefined;
+  const b = buckets?.[k];
   if (played === 0) {
     chance = 0.15;
     chanceBasis = "No games yet: 3 of 20 teams go down every season.";

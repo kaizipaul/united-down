@@ -130,11 +130,24 @@ export default async function Home() {
 
       <footer className="mono">
         {season.source === "sample" && <p className="warn">[ ! ] LIVE DATA UNAVAILABLE. SHOWING SAMPLE NUMBERS.</p>}
-        {v.approximate && <p className="warn">[ ! ] HISTORY LINES APPROXIMATE. RUN <code className="cmd">npm run thresholds</code>.</p>}
         <p>
           SRC: {season.source === "fpl" ? "FANTASY PREMIER LEAGUE" : season.source === "football-data" ? "FOOTBALL-DATA.ORG" : "SAMPLE"} · HISTORY: FOOTBALL-DATA.CO.UK 1995–2026
         </p>
+        <p className="credit">
+          IDEA: GRAPH BY{" "}
+          <a href="https://x.com/NDR_lufc" target="_blank" rel="noopener noreferrer">
+            @NDR_lufc
+          </a>{" "}
+          ON X
+        </p>
         <p>NOT AFFILIATED WITH ANYONE, LEAST OF ALL UNITED.</p>
+        <p className="credit">
+          MADE BY{" "}
+          <a href="https://x.com/mykved" target="_blank" rel="noopener noreferrer">
+            @mykved
+          </a>{" "}
+          ON X 🇹🇿
+        </p>
       </footer>
     </main>
   );
