@@ -54,16 +54,7 @@ export default async function Home() {
         </dl>
       </header>
 
-      <section className={`odds panel ${mood}`}>
-        <div className="odds-top">
-          <OddsMeter pct={pct} />
-          <Sparkline values={[0, ...v.cumulative]} />
-        </div>
-        <p className="verdict">{v.headline}</p>
-        <p className="basis">{v.chanceBasis}</p>
-      </section>
-
-      <section className="panel">
+      <section className="panel headline">
         <ChartTabs
           played={v.played}
           trajectory={
@@ -97,6 +88,15 @@ export default async function Home() {
             </>
           }
         />
+      </section>
+
+      <section className={`odds panel ${mood}`}>
+        <div className="odds-top">
+          <OddsMeter pct={pct} />
+          <Sparkline values={[0, ...v.cumulative]} />
+        </div>
+        <p className="verdict">{v.headline}</p>
+        <p className="basis">{v.chanceBasis}</p>
       </section>
 
       <section className="panel">

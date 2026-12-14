@@ -1,6 +1,6 @@
 type Props = { cumulative: number[]; doomLine: number[]; safeLine: number[] };
 
-const W = 360, H = 230, PAD = { l: 26, r: 34, t: 14, b: 22 };
+const W = 360, H = 270, PAD = { l: 26, r: 34, t: 14, b: 22 };
 const GAMES = 38;
 
 export default function PointsChart({ cumulative, doomLine, safeLine }: Props) {

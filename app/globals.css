@@ -201,3 +201,6 @@ footer { color: var(--muted); font-size: 10.5px; letter-spacing: 0.04em; display
 }
 .credit a { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--dim); }
 .credit a:hover { border-bottom-color: var(--text); }
+
+.headline { border-color: var(--border-strong); box-shadow: 0 0 40px color-mix(in srgb, var(--red) 6%, transparent); }
+.headline .chart-wrap { padding: 14px 10px 8px; }
